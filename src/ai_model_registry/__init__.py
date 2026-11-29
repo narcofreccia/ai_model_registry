@@ -8,7 +8,7 @@
 
 from .accessors import Registry
 from .loader import OVERRIDE_ENV, STABLE_URL, load
-from .types import Model, Pricing, PricingVariant, Provider, RegistryData
+from .types import Model, Pricing, PricingVariant, Provider, RegistryData, VideoEndpoints
 
 __all__ = [
     "load",
@@ -18,8 +18,9 @@ __all__ = [
     "Provider",
     "Pricing",
     "PricingVariant",
+    "VideoEndpoints",
     "STABLE_URL",
     "OVERRIDE_ENV",
 ]
 
-__version__ = "0.6.2"
+__version__ = "0.7.0"

@@ -250,14 +250,17 @@ def check_against_stable(registry: dict) -> None:
 # ---------------------------------------------------------------------------
 # 7b. image models: size / aspect-ratio capability fields
 # ---------------------------------------------------------------------------
-_IMAGE_FIELDS = ("image_sizes", "default_image_size", "aspect_ratios")
+_IMAGE_FIELDS = ("image_sizes", "default_image_size")
 
 
 def check_image(registry: dict) -> None:
     for model in registry.get("models", []):
         model_id = model.get("id")
-        if model.get("kind") != "image_gen":
+        kind = model.get("kind")
+        if kind != "image_gen":
             stray = [f for f in _IMAGE_FIELDS if model.get(f) is not None]
+            if kind != "video_gen" and model.get("aspect_ratios") is not None:
+                stray.append("aspect_ratios")
             if stray:
                 fail(
                     f"model {model_id!r} (kind {model.get('kind')!r}) carries "
@@ -278,6 +281,66 @@ def check_image(registry: dict) -> None:
             fail(f"image model {model_id!r}: aspect_ratios is empty — use null when unpublished")
 
 
+# 9. video models: endpoint and capability fields + per-second pricing
+_VIDEO_FIELDS = (
+    "video_endpoints",
+    "durations",
+    "resolutions",
+    "video_tier",
+    "audio_mode",
+    "supports_end_frame",
+    "flf_max_duration",
+    "supports_elements",
+    "max_elements",
+    "supports_reference_images",
+)
+_VIDEO_ENDPOINT_FIELDS = ("text_to_video", "image_to_video", "reference_to_video", "video_edit")
+_NON_VIDEO_RATE_KEYS = _TOKEN_RATE_KEYS | _REALTIME_RATE_KEYS | {
+    "per_image", "cached_input_per_1m"
+}
+
+
+def check_video_gen(registry: dict) -> None:
+    for model in registry.get("models", []):
+        model_id = model.get("id")
+        pricing = model.get("pricing")
+        rates = pricing if isinstance(pricing, dict) else {}
+        rate_keys = set(rates)
+        variants = rates.get("variants")
+        if isinstance(variants, list):
+            for variant in variants:
+                if isinstance(variant, dict):
+                    rate_keys.update(variant)
+        if model.get("kind") != "video_gen":
+            stray = [field for field in _VIDEO_FIELDS if model.get(field) is not None]
+            if stray:
+                fail(f"model {model_id!r} carries video-only fields {stray}")
+            if "per_second" in rate_keys:
+                fail(f"model {model_id!r} carries per_second pricing outside video_gen")
+            continue
+
+        endpoints = model.get("video_endpoints")
+        if not isinstance(endpoints, dict) or not any(
+            endpoints.get(field) for field in _VIDEO_ENDPOINT_FIELDS
+        ):
+            fail(f"video model {model_id!r} has no video_endpoints")
+        for field in ("durations", "audio_mode", "video_tier"):
+            if not model.get(field):
+                fail(f"video model {model_id!r} has no {field}")
+
+        if pricing is not None and (
+            rates.get("per_second") is None or rate_keys & _NON_VIDEO_RATE_KEYS
+        ):
+            fail(f"video model {model_id!r} must use per_second pricing")
+
+        for limit, support in (
+            ("flf_max_duration", "supports_end_frame"),
+            ("max_elements", "supports_elements"),
+        ):
+            if model.get(limit) is not None and model.get(support) is not True:
+                fail(f"video model {model_id!r}: {limit} requires {support}")
+
+
 def main() -> int:
     try:
         registry = json.loads(REGISTRY_PATH.read_text())
@@ -295,6 +358,7 @@ def main() -> int:
     check_realtime(registry)
     check_decision(registry)
     check_image(registry)
+    check_video_gen(registry)
     check_against_stable(registry)
 
     for note in notes:

@@ -91,6 +91,7 @@ test against a candidate registry; tooling detects support with
 | `chat`, `embedding` | `input_per_1m`, `output_per_1m`, `cached_input_per_1m` |
 | `decision` | token shape: `input_per_1m`, `output_per_1m` (`0` when output is free) |
 | `image_gen` | `per_image` (the default-size price; other sizes as `image_size_*` variants) |
+| `video_gen` (schema_minor 4) | `per_second` (default-resolution list price with audio when available, plus conditional rates) |
 | `realtime` | `audio_input_per_1m`, `audio_output_per_1m`, `text_input_per_1m`, `text_output_per_1m`, `cached_input_per_1m` (+ optional `cached_audio_input_per_1m`) |
 
 `Pricing` is one Python class with every field optional, so reading the wrong shape yields
@@ -113,6 +114,15 @@ API wants them, e.g. Gemini `["512","1K","2K","4K"]`), `default_image_size` and
 `aspect_ratios`. `null` means unpublished: omit the size / keep your own ratio list. Never
 send a size or ratio that isn't listed; image models of one provider are **not**
 interchangeable (e.g. Nano Banana 2 Lite is 1K only, Pro has no 1:4/4:1/1:8/8:1).
+
+`video_gen` models list the fal endpoints by input mode, supported whole-second
+durations, exact resolution tokens and explicit numeric aspect ratios. Audio mode
+is `none`, `toggle` or `native` (always on). Frame and reference capabilities
+can depend on the endpoint. The base rate uses TideReel's configured default
+resolution and excludes temporary promotions. Pass conditions such as `no_audio`, `resolution_1080p` or
+`video_edit_720p` to `price_for` to get a published alternate rate. Kling 4 edit
+rates apply to output seconds plus the greater of input or output seconds. Seedance rates per second are
+estimates from token-based billing, and Gemini Omni also bills input tokens.
 
 ### Rules consumers must follow
 

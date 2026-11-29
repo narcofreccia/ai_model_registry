@@ -112,8 +112,8 @@ class Registry(RegistryData):
         """The model's CURRENT base USD list price, or None when unknown.
 
         The shape follows the model's kind: token models fill
-        ``input_per_1m``/``output_per_1m``, image models ``per_image``, and
-        realtime models the audio/text axes (``audio_input_per_1m``,
+        ``input_per_1m``/``output_per_1m``, image models ``per_image``,
+        video models ``per_second``, and realtime models the audio/text axes (``audio_input_per_1m``,
         ``audio_output_per_1m``, ``text_input_per_1m``, ``text_output_per_1m``
         — ``Pricing.is_realtime`` tells them apart). Unread fields are None, so
         a caller that only knows one shape is unaffected by the others.
@@ -175,4 +175,4 @@ class Registry(RegistryData):
 
 
 _LONG_CONTEXT = re.compile(r"long_context_gt_(\d+)k")
-_VARIANT_RATE_KEYS = ("input_per_1m", "output_per_1m", "cached_input_per_1m", "per_image")
+_VARIANT_RATE_KEYS = ("input_per_1m", "output_per_1m", "cached_input_per_1m", "per_image", "per_second")

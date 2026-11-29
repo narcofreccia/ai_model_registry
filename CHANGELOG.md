@@ -2,6 +2,21 @@
 
 Dates are the promotion date (when `stable` was moved), not the merge date.
 
+## 2026-11-29 — Video generation models (v0.6.2 → v0.7.0, schema_minor 3 → 4)
+
+129 models (79 chat, 2 decision, 6 embedding, 14 image_gen, 13 realtime, 15 video_gen), 76 migrations, 8 providers.
+
+**Schema & adapter (additive, backward-compatible with adapter 0.4.0+)**
+- Bumped `schema_minor` 3 → 4 and adapter version `0.6.2` → `0.7.0`.
+- Added provider `fal` (`https://queue.fal.run`, `FAL_KEY`).
+- Added `kind: "video_gen"` with `VideoEndpoints` (`text_to_video`, `image_to_video`, `reference_to_video`, `video_edit`), `durations`, `resolutions`, `video_tier` (`fast` / `standard` / `premium`), `audio_mode` (`none` / `toggle` / `native`), `supports_end_frame`, `flf_max_duration`, `supports_elements`, `max_elements`, `supports_reference_images`, and shared `aspect_ratios`.
+- Added `video_pricing` (`per_second` USD + conditional variants) to `schema/registry.schema.json`, `Pricing`/`PricingVariant`, and `Registry.price_for()`.
+- Added `check_video_gen()` invariants in `scripts/validate.py`.
+
+**Added (`video_gen`, provider `fal`)**
+- Active (14): `kling_4_0` (`$0.157/s` 720p, `$0.235/s` 1080p; edit `$0.094/$0.141/s`), `kling_4_0_flash` (`$0.094/s`; edit `$0.063/s`), `minimax_h3_max` (`$0.08/s` 768P), `minimax_h3_max_turbo` (`$0.04/s` 768P), `gemini_omni_1_2` (`$0.0819/s` 720p, FLF capped at 10 s), `flux_3_max` (`$0.17/s` 720p), `wan_3_0_prime` (`$0.14/s` 720p), `wan_3_0` (`$0.20/s` 1080p, `$0.10/s` 720p), `seedance_2_5` (`$0.473/s` 720p), `seedance_2_0` (`$0.3034/s` 720p), `happy_horse_1_1` (`$0.18/s` 1080p, `$0.14/s` 720p), `kling_o3_standard` (`$0.112/s`, `$0.084/s` mute), `kling_v3_pro` (`$0.168/s`, `$0.112/s` mute), `ltx_2_5_fast` (`$0.13/s` 1080p, `$0.09/s` 720p).
+- Deprecated (1): `ltx_2_3_fast` (`$0.06/s` 1080p) with migrations `ltx_2_3_fast` and `fal-ltx2.3-fast` → `ltx_2_5_fast`.
+
 ## 2026-11-21 — Gemini 4 Neon (v0.6.1 → v0.6.2, facts only, no schema change)
 
 114 models (79 chat, 2 decision, 6 embedding, 14 image_gen, 13 realtime), 74 migrations, 7 providers.

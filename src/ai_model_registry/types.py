@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 logger = logging.getLogger(__name__)
 
-Kind = Literal["chat", "realtime", "embedding", "image_gen", "decision"]
+Kind = Literal["chat", "realtime", "embedding", "image_gen", "decision", "video_gen"]
 Status = Literal["active", "deprecated", "retired"]
 Reasoning = Literal[
     "adaptive",
@@ -25,7 +25,7 @@ Reasoning = Literal[
     "none",
 ]
 
-_KNOWN_KINDS = frozenset(["chat", "realtime", "embedding", "image_gen", "decision"])
+_KNOWN_KINDS = frozenset(["chat", "realtime", "embedding", "image_gen", "decision", "video_gen"])
 
 _KNOWN_REASONING = frozenset(
     ["adaptive", "anthropic_budget", "openai_effort", "google_budget",
@@ -59,17 +59,19 @@ class PricingVariant(_Frozen):
     output_per_1m: float | None = None
     cached_input_per_1m: float | None = None
     per_image: float | None = None
+    per_second: float | None = None
     note: str | None = None
 
 
 class Pricing(_Frozen):
     """CURRENT USD list price. Historical rates live in git history, not here.
 
-    Three shapes share this model:
+    Four shapes share this model:
 
     * token (chat/embedding/decision) — ``input_per_1m`` / ``output_per_1m``
       (decision models bill input only, so ``output_per_1m`` is 0)
     * image — ``per_image``
+    * video — ``per_second``
     * realtime — ``audio_input_per_1m`` / ``audio_output_per_1m`` /
       ``text_input_per_1m`` / ``text_output_per_1m``, since audio and text
       tokens bill on separate axes
@@ -84,6 +86,7 @@ class Pricing(_Frozen):
     output_per_1m: float | None = None
     cached_input_per_1m: float | None = None
     per_image: float | None = None
+    per_second: float | None = None
     # Realtime/audio axis (kind == "realtime").
     audio_input_per_1m: float | None = None
     audio_output_per_1m: float | None = None
@@ -111,6 +114,15 @@ class Pricing(_Frozen):
         return None
 
 
+class VideoEndpoints(_Frozen):
+    """Provider endpoint ids for the input modes a video model supports."""
+
+    text_to_video: str | None = None
+    image_to_video: str | None = None
+    reference_to_video: str | None = None
+    video_edit: str | None = None
+
+
 class Model(_Frozen):
     """One catalog entry."""
 
@@ -134,6 +146,17 @@ class Model(_Frozen):
     image_sizes: tuple[str, ...] | None = None
     default_image_size: str | None = None
     aspect_ratios: tuple[str, ...] | None = None
+    # Video models (kind == "video_gen", schema_minor 4).
+    video_endpoints: VideoEndpoints | None = None
+    durations: tuple[int, ...] | None = None
+    resolutions: tuple[str, ...] | None = None
+    video_tier: Literal["fast", "standard", "premium"] | None = None
+    audio_mode: Literal["none", "toggle", "native"] | None = None
+    supports_end_frame: bool | None = None
+    flf_max_duration: int | None = None
+    supports_elements: bool | None = None
+    max_elements: int | None = None
+    supports_reference_images: bool | None = None
     voices: tuple[str, ...] | None = None
     modalities: tuple[str, ...] | None = None
     # Decision models (kind == "decision"); None elsewhere.
