@@ -109,11 +109,15 @@ confidence + per-option probabilities, `score` → probability-weighted level),
 longest question), `max_choice_options` and `max_score_levels`. These fields are `null`
 on every other kind.
 
-`image_gen` models (schema_minor 3) may carry `image_sizes` (size tokens spelled as the
-API wants them, e.g. Gemini `["512","1K","2K","4K"]`), `default_image_size` and
-`aspect_ratios`. `null` means unpublished: omit the size / keep your own ratio list. Never
-send a size or ratio that isn't listed; image models of one provider are **not**
-interchangeable (e.g. Nano Banana 2 Lite is 1K only, Pro has no 1:4/4:1/1:8/8:1).
+`image_gen` models (schema_minor 3/5) may carry `image_sizes` (size tokens spelled as the
+API wants them, e.g. Gemini `["512","1K","2K","4K","8K"]`), `default_image_size`,
+`aspect_ratios`, and (schema_minor 5) `supports_transparency`, `image_tasks` (open
+vocabulary, e.g. `["generate","edit","upscale","layer_decomposition","svg_layering","mask_edit"]`),
+`output_formats` (e.g. `["png","svg"]`), and `supports_custom_dimensions`. `null` means
+unpublished: omit the size / keep your own ratio list. Never send a size or ratio that
+isn't listed; image models of one provider are **not** interchangeable (e.g. Nano Banana 2
+Lite is 1K only, Pro has no 1:4/4:1/1:8/8:1, Nano Banana 3 adds 8K, native transparency,
+layer decomposition, upscaling and layered SVG output).
 
 `video_gen` models list the fal endpoints by input mode, supported whole-second
 durations, exact resolution tokens and explicit numeric aspect ratios. Audio mode

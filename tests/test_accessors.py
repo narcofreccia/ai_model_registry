@@ -29,7 +29,6 @@ TIDE_SHARE_CHAT_ORDER = [
     "claude-sonnet-5-5",
     "gemini-3.5-flash-lite",
     "claude-haiku-5-5",
-    "gemini-4-argon",
     "gemini-3.6-flash",
     "moonshotai/kimi-k3.1-pro",
     "gpt-6.1-terra",
@@ -47,6 +46,11 @@ TIDE_SHARE_CHAT_ORDER = [
     "glm-5.3-flashx",
     "z-ai/glm-5.3-flashx",
     "gemini-4-neon",
+    "gpt-6.3-astra",
+    "glm-5.4",
+    "z-ai/glm-5.4",
+    "meta/muse-ember-1.1",
+    "qwen/qwen4-35b-a3b",
 ]
 
 
@@ -64,7 +68,7 @@ def test_models_by_kind_and_provider(registry):
     by_kind = registry.models_by_kind()
     assert set(by_kind) == {"chat", "embedding", "image_gen", "realtime", "decision", "video_gen"}
     assert len(registry.models_by_kind("embedding")) == 6
-    assert [m.id for m in registry.models_by_provider("zai")] == ["glm-5.3-flash", "glm-5.3-flashx"]
+    assert [m.id for m in registry.models_by_provider("zai")] == ["glm-5.3-flash", "glm-5.3-flashx", "glm-5.4"]
     assert "anthropic" in registry.models_by_provider()
 
 
@@ -161,6 +165,7 @@ REALTIME_IDS = [
     "gemini-3.1-flash-live-preview",
     "gemini-3.8-live",
     "gemini-3.8-live-extended-thinking",
+    "gemini-4-live",
     "gemini-live-2.5-flash-native-audio",
     "gemini-2.5-flash-native-audio-preview-12-2025",
     "gemini-2.5-flash-native-audio-preview-09-2025",
@@ -320,8 +325,8 @@ def test_2026_11_18_newcomers_are_priced(registry):
     astra = registry.price_for("gpt-6.2-astra", input_tokens=300_000)
     assert (astra.input_per_1m, astra.output_per_1m, astra.cached_input_per_1m) == (16.0, 60.0, 0.8)
     carbon = registry.get_price("gemini-4-carbon")
-    assert carbon.input_per_1m == 2.0
-    assert carbon.variant("from_2026-12-01").input_per_1m == 4.0
+    assert (carbon.input_per_1m, carbon.output_per_1m, carbon.cached_input_per_1m) == (4.0, 20.0, 0.2)
+    assert carbon.effective_from == "2026-12-01"
     hy4 = registry.get_price("tencent/hy4")
     assert (hy4.input_per_1m, hy4.output_per_1m) == (0.417, 1.2505)
     assert hy4.variant("from_2027-01-01").input_per_1m == 0.834
@@ -338,3 +343,61 @@ def test_gpt_image_2_stays_active_until_consumers_have_2_6(registry):
     assert "openai_gpt_image_2" not in registry.migrations
     for old in ("gpt-image-1.5", "openai/gpt-image-1.5", "gpt-image-1", "dall-e-3"):
         assert registry.resolve_migration(old) == "openai_gpt_image_2"
+
+
+# --- 2026-12-12 refresh (schema_minor 5) ------------------------------------
+def test_nano_banana_3_capabilities_and_pricing(registry):
+    nb3 = registry.get("google_imagen_3")
+    assert nb3 is registry.get("nano-banana-3") is registry.get("gemini-nano-banana-3")
+    assert nb3.image_sizes == ("1K", "2K", "4K", "8K")
+    assert nb3.default_image_size == "1K"
+    assert nb3.supports_transparency is True
+    assert nb3.supports_custom_dimensions is True
+    assert nb3.output_formats == ("png", "svg")
+    assert {"generate", "edit", "upscale", "layer_decomposition", "svg_layering", "mask_edit"} == set(
+        nb3.image_tasks
+    )
+    assert registry.price_for("google_imagen_3").per_image == 0.0336
+    assert registry.price_for("google_imagen_3", conditions=["image_size_8k"]).per_image == 0.3402
+    # older image models leave schema_minor 5 capability fields None when unpublished
+    assert registry.get("google_imagen_flash_2_1").supports_transparency is None
+    assert registry.get("google_imagen_flash_2_1").image_tasks is None
+
+
+def test_2026_12_12_newcomers_prices_and_retirements(registry):
+    astra = registry.get("gpt-6.3-astra")
+    assert (astra.responses_api, astra.allows_temperature, astra.vision) == (True, False, True)
+    assert registry.get_price("gpt-6.3-astra").input_per_1m == 8.0
+    astra_long = registry.price_for("gpt-6.3-astra", input_tokens=300_000)
+    assert (astra_long.input_per_1m, astra_long.output_per_1m, astra_long.cached_input_per_1m) == (
+        16.0, 60.0, 0.8,
+    )
+    assert registry.get_price("glm-5.4").output_per_1m == 4.4
+    assert registry.get_price("z-ai/glm-5.4").cached_input_per_1m == 0.26
+    assert registry.get_price("meta/muse-ember-1.1").input_per_1m == 0.07
+    assert registry.get_price("qwen/qwen4-35b-a3b").output_per_1m == 0.36
+    live4 = registry.get("gemini-4-live")
+    assert live4.kind == "realtime" and live4.vision is True
+    assert (live4.pricing.audio_input_per_1m, live4.pricing.audio_output_per_1m) == (3.0, 12.0)
+
+    # scheduled price rollovers & deprecation
+    assert registry.get("gemini-4-argon").status == "deprecated"
+    assert registry.resolve_migration("gemini-4-argon") == "gemini-4-carbon"
+    assert registry.get("gemini-4-argon").pricing.input_per_1m == 4.0
+    hy4_flash = registry.get_price("tencent/hy4-flash")
+    assert (hy4_flash.input_per_1m, hy4_flash.output_per_1m, hy4_flash.cached_input_per_1m) == (
+        0.07, 0.281, 0.003,
+    )
+
+    # passed shutdown dates -> retired
+    for mid in (
+        "claude-sonnet-4-5",
+        "claude-sonnet-4-5-thinking",
+        "gpt-image-1-mini",
+        "gpt-5",
+        "gpt-5-mini",
+        "gpt-5-nano",
+        "o3",
+    ):
+        assert registry.get(mid).status == "retired", mid
+        assert registry.usable(mid).status != "retired", mid

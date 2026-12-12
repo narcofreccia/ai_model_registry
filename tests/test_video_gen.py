@@ -23,6 +23,8 @@ MODELS = [
     ("kling_o3_standard", "fal-kling3.1", "standard", "toggle", range(3, 16), 3, 4, True),
     ("kling_v3_pro", "fal-kling3.0-pro", "premium", "toggle", range(3, 16), 3, None, True),
     ("ltx_2_5_fast", "fal-ltx2.5-fast", "fast", "toggle", range(6, 21, 2), None, None, True),
+    ("flux_3_1_fast", "fal-flux3.1-fast", "fast", "native", range(5, 21), None, 8, True),
+    ("happy_wan", "fal-happywan", "standard", "native", range(2, 46), None, 50, True),
     ("ltx_2_3_fast", "fal-ltx2.3-fast", "fast", "toggle", range(6, 21, 2), None, None, False),
 ]
 
@@ -63,7 +65,7 @@ def test_video_model_facts(registry, model_id, alias, tier, audio, durations, el
 
 
 def test_video_catalog_order_and_provider(registry):
-    assert registry.schema_minor == 4
+    assert registry.schema_minor == 5
     assert [model.id for model in registry.models_by_kind("video_gen")] == [row[0] for row in MODELS]
     provider = registry.providers["fal"]
     assert (provider.name, provider.base_url, provider.key_env, provider.pydantic_ai_prefix) == (
@@ -94,6 +96,10 @@ def test_endpoint_specific_capabilities(registry):
         ("kling_4_0", "video_edit_1080p", 0.141),
         ("kling_4_0_flash", "video_edit_720p", 0.063),
         ("ltx_2_5_fast", "unpublished_condition", 0.13),
+        ("flux_3_1_fast", "resolution_1440p", 0.26),
+        ("flux_3_1_fast", "resolution_4k", 0.39),
+        ("happy_wan", "resolution_480p", 0.05),
+        ("happy_wan", "resolution_1080p", 0.2),
     ],
 )
 def test_price_for_video(registry, model_id, condition, rate):

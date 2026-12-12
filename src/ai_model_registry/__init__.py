@@ -23,4 +23,4 @@ __all__ = [
     "OVERRIDE_ENV",
 ]
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"

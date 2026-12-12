@@ -250,7 +250,14 @@ def check_against_stable(registry: dict) -> None:
 # ---------------------------------------------------------------------------
 # 7b. image models: size / aspect-ratio capability fields
 # ---------------------------------------------------------------------------
-_IMAGE_FIELDS = ("image_sizes", "default_image_size")
+_IMAGE_FIELDS = (
+    "image_sizes",
+    "default_image_size",
+    "supports_transparency",
+    "image_tasks",
+    "output_formats",
+    "supports_custom_dimensions",
+)
 
 
 def check_image(registry: dict) -> None:
@@ -279,6 +286,10 @@ def check_image(registry: dict) -> None:
         ratios = model.get("aspect_ratios")
         if ratios is not None and not ratios:
             fail(f"image model {model_id!r}: aspect_ratios is empty — use null when unpublished")
+        for list_field in ("image_tasks", "output_formats"):
+            val = model.get(list_field)
+            if val is not None and not val:
+                fail(f"image model {model_id!r}: {list_field} is empty — use null when unpublished")
 
 
 # 9. video models: endpoint and capability fields + per-second pricing

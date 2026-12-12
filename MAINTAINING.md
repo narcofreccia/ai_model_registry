@@ -74,12 +74,14 @@ probabilities out, no text). On top of the common fields:
 `kind: "image_gen"`. On top of the common fields:
 
 1. `max_reference_images` = the provider's total reference/input image limit.
-2. `image_sizes` / `default_image_size` / `aspect_ratios` (schema_minor 3): copy the
-   provider's per-model lists verbatim, spelled as the API wants them (`"512"`, `"1K"` —
-   uppercase K). A list the provider doesn't publish for *this* model is `null`, never
-   borrowed from a sibling. `default_image_size` must be one of `image_sizes`.
+2. `image_sizes` / `default_image_size` / `aspect_ratios` (schema_minor 3) and
+   `supports_transparency` / `image_tasks` / `output_formats` / `supports_custom_dimensions`
+   (schema_minor 5): copy the provider's per-model lists verbatim, spelled as the API wants
+   them (`"512"`, `"1K"`, `"8K"` — uppercase K). A field the provider doesn't publish for
+   *this* model is `null`, never borrowed from a sibling. `default_image_size` must be one of
+   `image_sizes`, and list fields must be non-empty or `null`.
 3. Pricing: `per_image` = the price at `default_image_size`; every other size is an
-   `image_size_<token>` variant (`image_size_512`, `image_size_2k`, `image_size_4k`).
+   `image_size_<token>` variant (`image_size_512`, `image_size_2k`, `image_size_4k`, `image_size_8k`).
    Token-billed models with no published per-image figure stay `null` + a CHANGELOG note.
 4. New image models go after the existing active image block.
 

@@ -2,6 +2,35 @@
 
 Dates are the promotion date (when `stable` was moved), not the merge date.
 
+## 2026-12-12 — Nano Banana 3 (schema_minor 5), GPT-6.3 Astra, Gemini 4 Live, GLM-5.4, Muse Ember 1.1, Qwen4-35B-A3B, FLUX 3.1 Fast, HappyWan & December lifecycle updates (v0.7.0 → v0.8.0, schema_minor 4 → 5)
+
+138 models (84 chat, 2 decision, 6 embedding, 15 image_gen, 14 realtime, 17 video_gen), 77 migrations, 8 providers.
+
+**Schema & adapter (additive, backward-compatible with adapter 0.4.0+)**
+- Bumped `schema_minor` 4 → 5 and adapter version `0.7.0` → `0.8.0`.
+- Added optional `image_gen` capability fields to `schema/registry.schema.json`, `Model`, and `scripts/validate.py` (`check_image()`): `supports_transparency`, `image_tasks`, `output_formats`, and `supports_custom_dimensions`.
+
+**Added (9 models)**
+- `google_imagen_3` (`image_gen`, `gemini-nano-banana-3`, GA 2026-12-08): 1K/2K/4K/8K + custom dimensions, all 14 aspect ratios, up to 14 reference images, native RGBA transparency (`supports_transparency: true`), raster layer decomposition, layered SVG with live text (`SVG_LAYERING`), direct upscaling (`UPSCALE`), object segmentation and mask editing; `$0.0336` (1K) / `$0.0504` (2K) / `$0.113` (4K) / `$0.3402` (8K) per image.
+- `gpt-6.3-astra` (`chat`, OpenAI, 2026-12-11): 1.05M context (922K max input / 128K max output), native audio/video understanding, Persistent mode (beta, Responses API, up to 24h), Fast mode (`gpt-6.3-astra-fast`, 2×); `$8.00 / $40.00 / $0.40` cached (`long_context_gt_272k`: `$16.00 / $60.00 / $0.80`).
+- `gemini-4-live` (`realtime`, Google, 2026-12-02): unified Live API successor to `gemini-3.8-live` and `gemini-3.8-live-extended-thinking`; ~0.39s TTFA, echo reduction, proactive video/screen input (`vision: true`), configurable `thinking_level` (`MINIMAL`/`LOW`/`MEDIUM`/`HIGH`), 30 standard Live voices + 2,000+ preset expressive voices; `$3.00 / $12.00` audio, `$0.75 / $4.50` text per 1M.
+- `glm-5.4` (`chat`, Z.ai) & `z-ai/glm-5.4` (`chat`, OpenRouter): Loop Transformer (~750B base, API GA 2026-12-02), 1M context / 128K output, text/image/video/file in, mandatory thinking; `$1.40 / $4.40 / $0.26` cached per 1M.
+- `meta/muse-ember-1.1` (`chat`, OpenRouter, 2026-12-08): 1M context with flat pricing (no 200K surcharge), vision + reasoning; `$0.07 / $0.35 / $0.002` cached per 1M (free launch promo runs through 2026-12-15).
+- `qwen/qwen4-35b-a3b` (`chat`, OpenRouter, 2026-12-04): Apache 2.0 hybrid MoE (35B total / ~3B active), 1M context, native text/image/video, configurable reasoning effort; `$0.06 / $0.36 / $0.003` cached per 1M.
+- `flux_3_1_fast` (`video_gen`, fal.ai, 2026-12-10): `blackforestlabs/flux-3.1/fast/*` (T2V/I2V/R2V), 5–20 s, 720p/1080p/1440p/4K, native audio, end-frame + up to 8 mixed refs; `$0.10/s` (720p), `$0.20/s` (1080p), `$0.26/s` (1440p), `$0.39/s` (4K).
+- `happy_wan` (`video_gen`, fal.ai, 2026-12-07): `alibaba/happy-wan/*` (T2V/I2V/R2V/edit-video), 2–45 s, 480p/720p/1080p, native audio, dual-frame anchoring + up to 70 multimodal refs (50 images); `$0.10/s` (720p), `$0.05/s` (480p), `$0.20/s` (1080p).
+
+**Changed (prices, deprecation, retirements)**
+- `gemini-4-argon`: `2.00 / 10.00 / 0.10` → `4.00 / 20.00 / 0.20` (`effective_from: 2026-12-01`, removed `from_2026-12-01` variant); `active` → **`deprecated`** with migration `gemini-4-argon` → `gemini-4-carbon` (Google removes it from AI Studio and auto-routes API traffic to `gemini-4-carbon` effective 2026-12-15).
+- `gemini-4-carbon`: `2.00 / 10.00 / 0.10` → `4.00 / 20.00 / 0.20` (`effective_from: 2026-12-01`, removed `from_2026-12-01` variant).
+- `tencent/hy4-flash`: `0.035 / 0.1405 / 0.0015` → `0.07 / 0.281 / 0.003` (`effective_from: 2026-11-30`, removed `from_2026-11-30` variant).
+- Retired (shutdown dates passed; all keep existing migrations): `claude-sonnet-4-5` & `claude-sonnet-4-5-thinking` (2026-11-30), `gpt-image-1-mini` (2026-12-01), `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `o3` (2026-12-11).
+
+**Checked, unchanged**
+- Anthropic: no new public API models since `claude-fable-5-2` (`claude-mythos-5-2` remains gated/non-public).
+- TypeSafe (`decision`): `jev-1.14` (`jev-1.14.0`) remains the latest stable release.
+- `openai_gpt_image_2` remains active on purpose until consumers carry a 2.6 mapping (before 2027-02-10).
+
 ## 2026-11-29 — Video generation models (v0.6.2 → v0.7.0, schema_minor 3 → 4)
 
 129 models (79 chat, 2 decision, 6 embedding, 14 image_gen, 13 realtime, 15 video_gen), 76 migrations, 8 providers.

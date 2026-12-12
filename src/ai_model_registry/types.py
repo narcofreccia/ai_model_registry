@@ -142,10 +142,14 @@ class Model(_Frozen):
     vision: bool = False
     needs_pdf_rasterization: bool = False
     max_reference_images: int | None = None
-    # Image models (kind == "image_gen", schema_minor 3); None when unpublished.
+    # Image models (kind == "image_gen", schema_minor 3/5); None when unpublished.
     image_sizes: tuple[str, ...] | None = None
     default_image_size: str | None = None
     aspect_ratios: tuple[str, ...] | None = None
+    supports_transparency: bool | None = None
+    image_tasks: tuple[str, ...] | None = None
+    output_formats: tuple[str, ...] | None = None
+    supports_custom_dimensions: bool | None = None
     # Video models (kind == "video_gen", schema_minor 4).
     video_endpoints: VideoEndpoints | None = None
     durations: tuple[int, ...] | None = None

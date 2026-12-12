@@ -75,13 +75,29 @@ def test_image_default_size_must_be_listed(validate):
 
 
 def test_image_empty_lists_fail(validate):
-    validate.check_image(_image(image_sizes=[], aspect_ratios=[]))
+    validate.check_image(_image(image_sizes=[], aspect_ratios=[], image_tasks=[], output_formats=[]))
     assert any("image_sizes is empty" in f for f in validate.failures)
     assert any("aspect_ratios is empty" in f for f in validate.failures)
+    assert any("image_tasks is empty" in f for f in validate.failures)
+    assert any("output_formats is empty" in f for f in validate.failures)
 
 
 def test_image_fields_on_a_chat_model_fail(validate):
-    validate.check_image({"models": [{"id": "c", "kind": "chat", "image_sizes": ["1K"]}]})
+    validate.check_image(
+        {
+            "models": [
+                {
+                    "id": "c",
+                    "kind": "chat",
+                    "image_sizes": ["1K"],
+                    "supports_transparency": True,
+                    "image_tasks": ["upscale"],
+                    "output_formats": ["svg"],
+                    "supports_custom_dimensions": True,
+                }
+            ]
+        }
+    )
     assert any("image-only fields" in f for f in validate.failures)
 
 

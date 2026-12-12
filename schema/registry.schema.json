@@ -154,6 +154,26 @@
           "uniqueItems": true,
           "description": "Image and video models: the explicit aspect ratios the API documents for this model (\"16:9\"). Optional; null/absent when unpublished — consumers then keep their own list."
         },
+        "supports_transparency": {
+          "type": ["boolean", "null"],
+          "description": "Image models (schema_minor 5): true when the API supports native alpha-transparent output (e.g. RGBA PNG via background: \"transparent\"). Optional; null/absent when unpublished or not applicable."
+        },
+        "image_tasks": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "Image models (schema_minor 5): open-vocabulary task modes supported by the model (e.g. [\"generate\", \"edit\", \"upscale\", \"layer_decomposition\", \"svg_layering\", \"mask_edit\"]). Optional; null/absent when unpublished or not applicable."
+        },
+        "output_formats": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "Image models (schema_minor 5): output asset formats the API can return (e.g. [\"png\", \"svg\"]). Optional; null/absent when unpublished or not applicable."
+        },
+        "supports_custom_dimensions": {
+          "type": ["boolean", "null"],
+          "description": "Image models (schema_minor 5): true when the API accepts custom pixel dimensions beyond fixed image_sizes tokens. Optional; null/absent when unpublished or not applicable."
+        },
         "video_endpoints": {
           "type": ["object", "null"],
           "additionalProperties": false,
