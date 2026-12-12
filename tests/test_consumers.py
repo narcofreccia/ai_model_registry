@@ -116,3 +116,11 @@ def test_gate_markers(consumers):
     assert "not gated" in consumers.gate_markers(plain)
     assert "full test" in consumers.gate_markers(plain)
     assert consumers.gate_markers(gated) == "contract_test (gated), registry_test (fast verify)"
+
+
+def test_missing_consumer_root_returns_empty_pins(consumers, tmp_path):
+    missing = consumers.Consumer(
+        name="gone", path=str(tmp_path / "does_not_exist"), pin_files=["requirements.txt"]
+    )
+    assert consumers.consumer_pins(missing, committed=True) == {}
+    assert consumers.consumer_pins(missing, committed=False) == {}

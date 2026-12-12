@@ -96,6 +96,8 @@ def rewrite_pins(text: str, new_ref: str) -> tuple[str, int]:
 def consumer_pins(consumer: Consumer, committed: bool = False) -> dict[str, list[str]]:
     """Pins per pin file: the working tree, or with `committed` the repo's HEAD —
     an uncommitted edit (e.g. from update_consumers.py) is not what runs anywhere."""
+    if not consumer.root.exists():
+        return {}
     pins: dict[str, list[str]] = {}
     for rel in consumer.pin_files:
         if committed:

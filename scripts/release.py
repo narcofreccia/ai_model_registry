@@ -136,7 +136,11 @@ def consumer_gate(registry: dict, force: bool) -> None:
     if not CONSUMERS_PATH.exists():
         print("   consumers.json not found — cannot check who would break (see consumers.example.json)")
         return
-    behind = lagging(load_consumers(), registry)
+    consumers = load_consumers()
+    for consumer in consumers:
+        if not consumer.root.exists():
+            print(f"   -- {consumer.name}: repo not found: {consumer.root} (skipped)")
+    behind = lagging([c for c in consumers if c.root.exists()], registry)
     if not behind:
         print("   every consumer's committed pin can read this registry")
         return
